@@ -1,0 +1,18 @@
+{
+ "generator": "4.0.0",
+ "core": "core.b457e89847.json",
+ "months": {
+  "01": "days-01.304bdba2ad.json",
+  "02": "days-02.83c2725346.json",
+  "03": "days-03.8c2de08060.json",
+  "04": "days-04.9941a7eded.json",
+  "05": "days-05.35dcdfe67e.json",
+  "06": "days-06.3b261edc07.json",
+  "07": "days-07.94b30716d6.json",
+  "08": "days-08.af18129010.json",
+  "09": "days-09.494fe032da.json",
+  "10": "days-10.307b72f839.json",
+  "11": "days-11.51551aaddf.json",
+  "12": "days-12.08e23b9105.json"
+ }
+}
