@@ -11,6 +11,15 @@ body{margin:0;background:var(--c-page-surface);color:var(--c-page-ink)}
 .fwf-page{--_scale:1;--_page-h:max(690px,calc(100vh / var(--_scale)));--_stage-top:max(134.25px,calc((var(--_page-h) - 511.5px) / 2 - 16px));position:relative;box-sizing:border-box;width:402px;height:var(--_page-h);margin:0 auto;overflow:hidden;overflow:clip;display:flex;flex-direction:column;zoom:var(--_scale);background:var(--c-page-surface);color:var(--c-page-ink);font-family:var(--c-cta-font-family)}
 /* The small-viewport-aware height, where the unit exists. Before Safari 15.4 the line above (100vh) stands, so the layout never collapses. */
 @supports (height:100dvh){.fwf-page{--_page-h:max(690px,calc(100dvh / var(--_scale)))}}
+/* Document flow. Once a reading (or a failed game) is on screen and the menu is closed, the page grows with the
+   reading and the window scrolls, so a full-page capture and the browser's own find, print and reader see all of it.
+   app.js writes data-flow (syncFlow). Every other state keeps the fixed, one-screen page above. */
+.fwf-page[data-flow="document"]{height:auto;min-height:var(--_page-h);overflow:visible;overflow-x:clip}
+.fwf-page[data-flow="document"] .fwf-header{position:sticky;top:0;z-index:4;background:var(--c-page-surface)}
+/* The strip of the grid's squares hangs 28px below the header. This ground keeps the reading from showing through it,
+   at the same edge the one-screen page clips the reading at. */
+.fwf-page[data-flow="document"] .fwf-header::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;z-index:-1;background:var(--c-page-surface)}
+.fwf-page[data-flow="document"] .fwf-reading{position:relative;top:auto;bottom:auto;margin-top:28px;overflow:visible}
 .fwf-page :focus-visible{outline:var(--c-page-focus-width) solid var(--c-page-focus-ring);outline-offset:var(--c-page-focus-offset)}
 .fwf-page[data-instant="true"],.fwf-page[data-instant="true"] *{transition:none !important;animation:none !important}
 
@@ -142,7 +151,8 @@ html[data-motion="reduced"] .fwf-cursor{animation:none}
 .fwf-app:is([data-state="reading"],[data-state="failed"]) .fwf-reading{opacity:1;visibility:visible;transition:none}
 .fwf-reading p{margin:0}
 .fwf-reading strong{font-weight:var(--c-reading-font-weight-emphasis);color:var(--c-reading-ink-strong)}
-.fwf-reading__eyebrow{min-height:14px}
+/* The puzzle number and date: the strongest ink, set to the right (owner's ruling, December 1, 2026). */
+.fwf-eyebrow.fwf-reading__eyebrow{min-height:14px;text-align:right;color:var(--c-reading-ink-eyebrow)}
 .fwf-eyebrow{display:block;margin:0 0 8px;font-family:var(--c-eyebrow-font-family);font-weight:var(--c-eyebrow-font-weight);font-size:var(--c-eyebrow-font-size);line-height:var(--c-eyebrow-line-height);letter-spacing:var(--c-eyebrow-tracking);text-transform:uppercase;color:var(--c-eyebrow-ink)}
 .fwf-eyebrow[data-size="xl"]{font-family:var(--c-eyebrow-xl-font-family);font-weight:var(--c-eyebrow-xl-font-weight);letter-spacing:var(--c-eyebrow-xl-tracking);font-size:var(--c-eyebrow-xl-font-size);line-height:var(--c-eyebrow-xl-line-height);color:var(--c-eyebrow-xl-ink)}
 .fwf-share{margin:0 0 24px}
@@ -247,6 +257,9 @@ html[data-motion="reduced"] .fwf-cursor{animation:none}
 
 /* ---------- intro (modal dialog) ---------- */
 .fwf-intro{position:absolute;left:0;top:68px;width:402px;bottom:0;z-index:50;box-sizing:border-box;padding:28px 24px 40px;display:flex;flex-direction:column;background:var(--c-intro-surface);color:var(--c-intro-ink);font-family:var(--c-reading-font-family)}
+/* The note's layout is capped at 744px, the height it was designed at, so on a tall window "Got it" stays with the
+   note. The panel itself still reaches the bottom and covers the page; this spacer takes whatever is past the cap. */
+.fwf-intro::after{content:"";flex:0 1 calc(100% - 676px)}
 .fwf-intro .fwf-eyebrow{margin:0 0 8px}
 .fwf-intro__headline{margin:0 0 16px;font-family:var(--c-intro-headline-font-family);font-weight:var(--c-intro-headline-font-weight);font-size:var(--c-intro-headline-font-size);line-height:var(--c-intro-headline-line-height);letter-spacing:var(--c-intro-headline-tracking);color:var(--c-intro-headline-ink);text-wrap:balance}
 .fwf-intro__lede,.fwf-intro__steps li{font-size:var(--c-reading-font-size);line-height:var(--c-reading-line-height);letter-spacing:var(--c-reading-tracking);font-weight:var(--c-reading-font-weight)}

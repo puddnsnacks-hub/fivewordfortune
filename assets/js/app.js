@@ -102,24 +102,25 @@ for (const toggle of el.toggles) {
   toggle.addEventListener("click", () => { store.set(KEY.motion, reducedMotion() ? "off" : "on"); motionChanged(); });
 }
 
-// ---------------------------------------------------------------- color mode (R-40)
+// ---------------------------------------------------------------- color mode (R-40, B-48)
+// Dark until the visitor chooses. "os" is saved like the other two choices, and only then does the page follow the OS.
 const modeQuery = window.matchMedia("(prefers-color-scheme: light)");
 function savedMode() {
   const saved = store.get(KEY.mode);
-  if (saved === "light" || saved === "dark") return saved;
-  if (saved !== null && saved !== undefined) store.remove(KEY.mode);      // "os" or anything else means follow the OS
-  return null;
+  if (saved === "light" || saved === "dark" || saved === "os") return saved;
+  if (saved !== null && saved !== undefined) store.remove(KEY.mode);      // anything else is dropped, and the page is dark
+  return "dark";
 }
 function syncMode() {
   const saved = savedMode();
-  root.dataset.mode = saved || (modeQuery.matches ? "light" : "dark");
-  for (const input of el.modeInputs) input.checked = input.value === (saved || "os");
+  root.dataset.mode = saved === "os" ? (modeQuery.matches ? "light" : "dark") : saved;
+  for (const input of el.modeInputs) input.checked = input.value === saved;
 }
-modeQuery.addEventListener("change", () => { if (!savedMode()) syncMode(); });
+modeQuery.addEventListener("change", () => { if (savedMode() === "os") syncMode(); });
 for (const input of el.modeInputs) {
   input.addEventListener("change", () => {
     if (!input.checked) return;
-    if (input.value === "os") store.remove(KEY.mode); else store.set(KEY.mode, input.value);
+    store.set(KEY.mode, input.value);
     syncMode();
   });
 }
@@ -164,6 +165,7 @@ let menuTimer = 0;
 let menuOpener = el.menuButton;                                   // the Menu button, or the footer's menu link before a reading
 function setMenu(state) {
   el.menu.dataset.state = state; el.menu.inert = state === "closed"; el.page.dataset.menu = state;
+  syncFlow();
   for (const opener of [el.menuButton, el.menuLink]) opener.setAttribute("aria-expanded", state === "open" ? "true" : "false");
 }
 function openMenu(event) {
@@ -256,13 +258,30 @@ function clearTimers() {
 }
 function setState(next) { el.app.dataset.state = next; syncPage(); }
 
+// Which box scrolls. With a reading on screen and the menu closed, the page is as tall as the reading and the window
+// scrolls (fwf.css, "Document flow"), so a full-page capture holds the whole reading. Otherwise the page is one screen
+// tall and the reading scrolls inside it, which is what the run and the menu are laid out on. The scroll offset is
+// carried across, so opening or closing the menu does not move the text.
+function syncFlow() {
+  const want = END_STATES.includes(state()) && el.menu.dataset.state !== "open" && el.menu.dataset.state !== "closing";
+  if (want === (el.page.dataset.flow === "document")) return;
+  const scale = Number(getComputedStyle(el.page).getPropertyValue("--_scale")) || 1;
+  if (want) {
+    const y = el.reading.scrollTop;
+    el.page.dataset.flow = "document"; el.reading.scrollTop = 0; window.scrollTo(0, y * scale);
+  } else {
+    const y = window.scrollY;
+    delete el.page.dataset.flow; window.scrollTo(0, 0); el.reading.scrollTop = y / scale;
+  }
+}
+
 // Everything outside <main> that follows the run state is written here and nowhere else.
 function syncPage() {
   const now = state();
   el.page.dataset.run = START_STATES.includes(now) ? "false" : "true";
   el.header.dataset.bar = run.menu ? "formed" : END_STATES.includes(now) ? "slid" : "rest";
   el.pageFooter.dataset.gone = run.menu ? "true" : "false";
-  syncBehind();
+  syncBehind(); syncFlow();
   el.readout.dataset.on = now === "analyzing" || now === "filled" ? "true" : "false";
   // With the menu button formed, the letters tighten so the gap to the button equals the word gap.
   if (run.menu) el.title.style.setProperty("--_title-pad", ((337 - titleWidth) / 15 + 7).toFixed(2) + "px");

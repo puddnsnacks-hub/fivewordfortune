@@ -117,6 +117,8 @@
   --g-fwf-color-mint-deeper:#00704a;
   --g-fwf-color-marigold-deep:#7f5d00;
   --g-fwf-color-marigold-deeper:#7a5700;
+  --g-fwf-color-orange:#ff8a00;
+  --g-fwf-color-orange-deep:#b84d00;
   --g-fwf-color-marigold-tint:#8a6500;
   --g-fwf-color-pink-deep:#b8285a;
   --g-fwf-color-pink-deeper:#9c1f4a;
@@ -189,7 +191,7 @@
   --s-color-text-max:var(--g-fwf-color-white);
   --s-color-text-eyebrow:var(--g-fr-mint-20);
   --s-color-text-eyebrow-on-band:var(--g-fr-marigold-30);
-  --s-color-text-fortune:var(--g-fr-marigold-30);
+  --s-color-text-fortune:var(--g-fwf-color-orange);
   --s-color-text-code:color-mix(in srgb, var(--g-fr-mint-20) 50%, transparent);
   --s-color-text-on-action:var(--g-fr-sage-100);
   --s-color-action-base:var(--g-fr-pink-50);
@@ -393,6 +395,7 @@
   --c-reading-tracking:var(--s-type-body-tracking);
   --c-reading-ink:var(--s-color-text-primary);
   --c-reading-ink-strong:var(--s-color-text-strong);
+  --c-reading-ink-eyebrow:var(--s-color-text-max);
   --c-eyebrow-font-family:var(--s-type-eyebrow-family);
   --c-eyebrow-font-weight:var(--s-type-eyebrow-weight);
   --c-eyebrow-font-size:var(--s-type-eyebrow-size);
@@ -518,7 +521,7 @@ html[data-mode="light"]{
   --s-color-text-max:var(--g-fr-sage-100);
   --s-color-text-eyebrow:var(--g-fwf-color-mint-deep);
   --s-color-text-eyebrow-on-band:var(--g-fwf-color-marigold-deep);
-  --s-color-text-fortune:var(--g-fwf-color-marigold-deep);
+  --s-color-text-fortune:var(--g-fwf-color-orange-deep);
   --s-color-text-code:color-mix(in srgb, var(--g-fwf-color-mint-deep) 50%, transparent);
   --s-color-text-on-action:var(--g-fr-sage-0);
   --s-color-action-base:var(--g-fwf-color-pink-deep);
