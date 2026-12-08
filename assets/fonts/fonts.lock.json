@@ -1,5 +1,5 @@
 {
- "$comment": "The woff2 files Google Fonts served on 2026-12-01 (css2 API, Chrome user agent), latin and latin-ext subsets. design-system/build.py writes the @font-face rules from this file.",
+ "$comment": "The woff2 files Google Fonts served on 2026-12-01 (css2 API, Chrome user agent), latin and latin-ext subsets. design-system/build.py writes the @font-face rules from this file. Exception: Chakra Petch 400 (latin, latin-ext) comes from the npm package @fontsource/chakra-petch 5.3.1, fetched 2026-12-07 (B-58); its entries say so.",
  "fetched": "2026-12-01",
  "fonts": [
   {
@@ -23,6 +23,30 @@
    "bytes": 9104,
    "sha256": "4ede43d1e8ae8dd7e90f279cd21e2cf9fcd6eba6391a55a5261f64d38abe40ac",
    "source": "https://fonts.gstatic.com/s/chakrapetch/v13/cIflMapbsEk7TDLdtEz1BwkeNIh1SZ_F_gUk0wzH.woff2"
+  },
+  {
+   "file": "chakra-petch-400-latin.woff2",
+   "family": "Chakra Petch",
+   "style": "normal",
+   "weight": "400",
+   "subset": "latin",
+   "unicode-range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+   "bytes": 9756,
+   "sha256": "7d75be85dd1627e27ec151e9a3701e661bc4f8c2a93611bdd92f3a05d6bbd942",
+   "source": "npm @fontsource/chakra-petch@5.3.1, files/chakra-petch-latin-400-normal.woff2 (package tarball sha1 ba89d4900d69a2d9e3e1f12ac44aa3b44a1420f2, integrity sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA==)",
+   "fetched": "2026-12-07"
+  },
+  {
+   "file": "chakra-petch-400-latin-ext.woff2",
+   "family": "Chakra Petch",
+   "style": "normal",
+   "weight": "400",
+   "subset": "latin-ext",
+   "unicode-range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF",
+   "bytes": 8860,
+   "sha256": "df0ee4f9fdbffea8f81c03d950be8f78a606ad9fa8a94252202faaf95bd6d9ec",
+   "source": "npm @fontsource/chakra-petch@5.3.1, files/chakra-petch-latin-ext-400-normal.woff2 (package tarball sha1 ba89d4900d69a2d9e3e1f12ac44aa3b44a1420f2, integrity sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA==)",
+   "fetched": "2026-12-07"
   },
   {
    "file": "chakra-petch-600-latin.woff2",

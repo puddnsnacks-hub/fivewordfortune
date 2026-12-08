@@ -3,15 +3,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-wdfAKHHlbPaj3mpZzbQEQ5geyXjdcMu9YZbQMdbvAH0=&#x27; &#x27;sha256-v9r06mqHsO10uRzQrlogyWUCGZgGDpVEw9Im87jOwnE=&#x27; &#x27;sha256-NBMsjoG6G1tLeCfuNkAg7C0a2BJ8vAFJPkcvewEmVWc=&#x27;; style-src &#x27;self&#x27;; font-src &#x27;self&#x27;; connect-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-wdfAKHHlbPaj3mpZzbQEQ5geyXjdcMu9YZbQMdbvAH0=&#x27; &#x27;sha256-v9r06mqHsO10uRzQrlogyWUCGZgGDpVEw9Im87jOwnE=&#x27; &#x27;sha256-+OnrrEx3/cJDTvToA58VHY7klcOiRNz7u8sNRicIkqM=&#x27;; style-src &#x27;self&#x27;; font-src &#x27;self&#x27;; connect-src &#x27;self&#x27; https://fivewordfortune-log.netlify.app; img-src &#x27;self&#x27; data:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Five Word Fortune</title>
 <meta name="description" content="Paste today&#x27;s Wordle result and get a short reading: five words to share and your lucky numbers.">
 <link rel="canonical" href="https://fivewordfortune.com/">
 <script>(function(){var m=null;try{m=localStorage.getItem("fwf-mode")}catch(e){}if(m==="os"){m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}else if(m!=="light"){m="dark"}document.documentElement.dataset.mode=m})();</script>
-<link rel="stylesheet" href="assets/css/tokens.css?v=145b60aba5">
-<link rel="stylesheet" href="assets/css/fwf.css?v=c0da2e1c94">
+<link rel="stylesheet" href="assets/css/tokens.css?v=2e130528dc">
+<link rel="stylesheet" href="assets/css/fwf.css?v=720a710519">
 </head>
 <body>
 <div class="fwf-page" data-run="false" data-menu="closed">
@@ -50,25 +50,28 @@
     <h2 class="fwf-five-words" data-layer="analysis" data-settle="pending" data-lines="1" aria-hidden="true"></h2>
 
     <div class="fwf-reading" aria-hidden="true">
-      <div class="fwf-eyebrow fwf-reading__eyebrow" data-field="eyebrow"></div>
-      <div class="fwf-share" data-shown="false">
-        <button type="button" class="fwf-cta fwf-frame" data-size="sm" id="fwf-share"><span class="fwf-frame__fill"></span><span class="fwf-frame__line"></span><span class="fwf-cta__label">Share my five words</span></button>
+      <div class="fwf-reading__eyebrow" data-field="eyebrow"></div>
+      <div class="fwf-share" data-shown="false" data-live="false">
+        <div class="fwf-share-card">
+          <button type="button" class="fwf-share-card__button fwf-frame" id="fwf-share" aria-label="Share my five words"><span class="fwf-frame__fill"></span><svg class="fwf-share-card__draw" width="354" height="95" viewBox="0 0 354 95" aria-hidden="true" focusable="false"><path pathLength="1" d="M177 94L335.59 94L353 76.59L353 1L177 1"></path><path pathLength="1" d="M177 94L1 94L1 18.41L18.41 1L177 1"></path></svg><span class="fwf-share-card__label">Share my five words</span></button>
+        </div>
         <textarea class="fwf-share__fallback" readonly rows="2" aria-label="Your five words, ready to copy" hidden></textarea>
       </div>
       <p data-field="paragraph"></p>
       <ul class="fwf-items"></ul>
       <div class="fwf-band" data-band="extras" data-typed="false"></div>
       <div class="fwf-band" data-band="pick" data-typed="false"><details><summary></summary><p></p></details></div>
-      <footer class="fwf-footer"><span data-field="signature"></span></footer>
+      <footer class="fwf-footer"><button type="button" class="fwf-link fwf-footer__archive" data-field="archive" aria-haspopup="dialog" aria-controls="fwf-archive" aria-expanded="false"></button><a class="fwf-footer__site" data-field="signature" href="https://puddnsnacks.com/"></a></footer>
     </div>
   </main>
 
   <div class="fwf-readout" aria-hidden="true" data-on="false"></div>
+  <div class="fwf-beat" aria-hidden="true" data-on="false"><p class="fwf-beat__label"></p><p class="fwf-beat__count"></p><p class="fwf-beat__caption"></p></div>
 
   <footer class="fwf-page-footer" data-gone="false">
     <div class="fwf-page-footer__divider" aria-hidden="true"></div>
     <button type="button" class="fwf-menu-link" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="fwf-menu"><span class="fwf-menu-link__text">menu</span></button>
-    <button type="button" class="fwf-motion-toggle" aria-pressed="false"><span class="fwf-motion-toggle__text">reduced motion off</span></button>
+    <button type="button" class="fwf-motion-toggle" role="switch" aria-checked="false"><span class="fwf-motion-toggle__text">reduced motion</span><span class="fwf-motion-toggle__track" aria-hidden="true"><span class="fwf-motion-toggle__thumb"></span></span></button>
   </footer>
 
   <div class="fwf-menu" id="fwf-menu" role="dialog" aria-modal="true" aria-label="Menu" data-state="closed" inert>
@@ -76,17 +79,9 @@
     <div class="fwf-menu__panel">
       <div class="fwf-menu__scroll">
         <div class="fwf-menu__body">
-        <section class="fwf-accordion" data-level="1" data-subject="wyrd" data-open="false">
-          <h2 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="false" aria-controls="fwf-acc-wyrd"><span class="fwf-accordion__label">the word 'wyrd'</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h2>
-          <div class="fwf-accordion__body" id="fwf-acc-wyrd" hidden><p>Wyrd is the Old English word for fate. To the people who used it, fate wasn't a script written in the stars. It was a thread, spun a little at a time by the choices you make.</p><p>Every morning you make a handful of those choices over a five-letter puzzle. Five Word Fortune reads the thread you spun there and hands it back as five words to carry through your day.</p></div>
-        </section>
-        <section class="fwf-accordion" data-level="1" data-subject="grid" data-open="false">
-          <h2 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="false" aria-controls="fwf-acc-grid"><span class="fwf-accordion__label">guided by the grid</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h2>
-          <div class="fwf-accordion__body" id="fwf-acc-grid" hidden><p>Your fate is generated by your decisions. Each row of your grid is one of them: a guess you chose and tested against the truth.</p><p>Green is a decision that held. Yellow is the right idea in the wrong place. Gray is a door you closed, and a closed door is progress too.</p><p>The analysis runs in three passes. First, a structural survey: how soon your first letter locked in, how many rows went by without a new one, and how much fell into place on the final row, the moment it clicked. Second, a balance reading that weighs placed letters against near misses. Third, a temporal reading of the hours still open to you, taken from the moment you pasted.</p><p>The three readings are folded together with the date into a single seed. The seed selects one word for each of the five categories, matched to your tempo and your habits. Your fortune is set the first time you paste each day.</p></div>
-        </section>
-        <section class="fwf-accordion" data-level="1" data-subject="categories" data-open="false">
-          <h2 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="false" aria-controls="fwf-acc-categories"><span class="fwf-accordion__label">categorization explanation</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h2>
-          <div id="fwf-acc-categories" hidden>
+        <section class="fwf-accordion" data-level="1" data-subject="categories" data-open="true">
+          <h2 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="true" aria-controls="fwf-acc-categories"><span class="fwf-accordion__label">about</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h2>
+          <div id="fwf-acc-categories">
             <div class="fwf-accordion__body"><p>A fortune that tries to cover everything ends up saying nothing. So each reading is split into five categories, one for each part of a well-spent day: something to do, something to focus on, something to watch for, someone to reach and something to look back on.</p><p>Each category gets a single word. Read in order, the five words make your fortune.</p></div>
             <div class="fwf-accordion" data-level="2" data-open="false">
               <h3 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="false" aria-controls="fwf-acc-action"><span class="fwf-accordion__label fwf-eyebrow">Action</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h3>
@@ -111,6 +106,18 @@
             <div class="fwf-accordion__end"></div>
           </div>
         </section>
+        <section class="fwf-accordion" data-level="1" data-subject="grid" data-open="false">
+          <h2 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="false" aria-controls="fwf-acc-grid"><span class="fwf-accordion__label">guided by the grid</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h2>
+          <div class="fwf-accordion__body" id="fwf-acc-grid" hidden><p>Your fate is generated by your decisions. Each row of your grid is one of them: a guess you chose and tested against the truth.</p><p>Green is a decision that held. Yellow is the right idea in the wrong place. Gray is a door you closed, and a closed door is progress too.</p><p>The analysis runs in three passes. First, a structural survey: how soon your first letter locked in, how many rows went by without a new one, and how much fell into place on the final row, the moment it clicked. Second, a balance reading that weighs placed letters against near misses. Third, a temporal reading of the hours still open to you, taken from the moment you pasted.</p><p>The three readings are folded together with the date into a single seed. The seed selects one word for each of the five categories, matched to your tempo and your habits. Your fortune is set the first time you paste each day.</p></div>
+        </section>
+        <section class="fwf-accordion" data-level="1" data-subject="lucky" data-open="false">
+          <h2 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="false" aria-controls="fwf-acc-lucky"><span class="fwf-accordion__label">lucky numbers</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h2>
+          <div class="fwf-accordion__body" id="fwf-acc-lucky" hidden><p>These numbers come from the same analysis as your reading, so they belong to your grid alone. They’re set up for anything that asks you to pick five or six numbers today.</p><p>On days with a sixth number, it sits a little apart from the five, for anything that calls for a bonus pick.</p></div>
+        </section>
+        <section class="fwf-accordion" data-level="1" data-subject="wyrd" data-open="false">
+          <h2 class="fwf-accordion__heading"><button type="button" class="fwf-accordion__header" aria-expanded="false" aria-controls="fwf-acc-wyrd"><span class="fwf-accordion__label">What’s in a ‘wyrd’?</span><svg class="fwf-accordion__chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5L7 9.5L11.5 5"></path></svg></button></h2>
+          <div class="fwf-accordion__body" id="fwf-acc-wyrd" hidden><p>Wyrd is the Old English word for fate. To the people who used it, fate wasn't a script written in the stars. It was a thread, spun a little at a time by the choices you make.</p><p>Every morning you make a handful of those choices over a five-letter puzzle. Five Word Fortune reads the thread you spun there and hands it back as five words to carry through your day.</p></div>
+        </section>
         </div>
         <div class="fwf-menu__settings">
           <div class="fwf-mode" role="radiogroup" aria-label="Color mode">
@@ -118,7 +125,7 @@
             <label class="fwf-mode__option"><input class="fwf-mode__input" type="radio" name="fwf-mode" value="dark"><span class="fwf-mode__text">dark</span></label>
             <label class="fwf-mode__option"><input class="fwf-mode__input" type="radio" name="fwf-mode" value="os" checked><span class="fwf-mode__text">follow os</span></label>
           </div>
-          <button type="button" class="fwf-motion-toggle" aria-pressed="false"><span class="fwf-motion-toggle__text">reduced motion off</span></button>
+          <button type="button" class="fwf-motion-toggle" role="switch" aria-checked="false"><span class="fwf-motion-toggle__text">reduced motion</span><span class="fwf-motion-toggle__track" aria-hidden="true"><span class="fwf-motion-toggle__thumb"></span></span></button>
         </div>
       </div>
     </div>
@@ -128,6 +135,16 @@
       <span class="fwf-menu__bar" data-bar="bottom"></span>
     </div>
   </div>
+
+  <section class="fwf-archive" id="fwf-archive" role="dialog" aria-modal="true" aria-labelledby="fwf-archive-title" data-state="closed" data-view="list" inert>
+    <div class="fwf-archive__panel">
+      <div class="fwf-archive__bar"><button type="button" class="fwf-link fwf-archive__back">archive</button><button type="button" class="fwf-archive__close" aria-label="Close the archive"></button></div>
+      <div class="fwf-archive__scroll">
+        <div class="fwf-archive__list"><div class="fwf-archive__head"><h2 class="fwf-archive__title" id="fwf-archive-title"></h2><p class="fwf-archive__streak"></p></div><div class="fwf-archive__days"></div></div>
+        <div class="fwf-archive__day"></div>
+      </div>
+    </div>
+  </section>
 
   <section class="fwf-intro" role="dialog" aria-modal="true" aria-labelledby="fwf-intro-headline" hidden>
     <p class="fwf-eyebrow">How it works</p>
@@ -141,7 +158,7 @@
     <div class="fwf-cta-wrap"><button type="button" class="fwf-cta" data-size="md" id="fwf-intro-ok"><span class="fwf-cta__label">Got it</span></button></div>
   </section>
 </div>
-<script type="importmap">{"imports":{"./assets/generator/fwf-generator.js":"./assets/generator/fwf-generator.js?v=117ad8544e","./assets/js/motion.js":"./assets/js/motion.js?v=42758f12a6","./assets/js/copy.js":"./assets/js/copy.js?v=36f673b85e"}}</script>
-<script type="module" src="assets/js/app.js?v=6ff710ec3f"></script>
+<script type="importmap">{"imports":{"./assets/generator/fwf-generator.js":"./assets/generator/fwf-generator.js?v=923332167a","./assets/js/motion.js":"./assets/js/motion.js?v=c83bb0a64d","./assets/js/copy.js":"./assets/js/copy.js?v=a3bfe70bbf"}}</script>
+<script type="module" src="assets/js/app.js?v=1b6edfd865"></script>
 </body>
 </html>

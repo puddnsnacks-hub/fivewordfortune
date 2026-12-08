@@ -9,7 +9,7 @@
 //
 // `now` is a Date; its local fields (date, hour, minute, weekday) are what the generator reads.
 
-export const VERSION = '4.0.0';
+export const VERSION = '4.1.0';
 const SITE = 'fivewordfortune.com';
 const EPOCH_MS = Date.UTC(2021, 5, 19);                           // Wordle 0
 const MINUTES = { 1: 10, 2: 8, 3: 2, 4: 3, 5: 5, 6: 6 };
@@ -539,15 +539,25 @@ function action_pool(cands, cond, soft, act_topic) {
 }
 
 // ---------------------------------------------------------------- lucky numbers, reflection, calendar
+// Dec 7 ruling 4 (B-52): the rule comes from the weekday of the PUZZLE's date, Monday first.
+//   pb: five of 1-69 and a bonus of 1-26 (Mon, Wed, Sat)   mm: five of 1-70 and a bonus of 1-24 (Tue, Fri)
+//   std: five of 1-35 and no bonus (Sun, Thu), byte for byte what lucky() returned before 4.1.0
+const LUCKY_RULES = { pb: [69, 26], mm: [70, 24], std: [35, 0] };   // rule: [largest of the five, largest bonus; 0 = none]
+const LUCKY_DAY_RULE = ['pb', 'mm', 'pb', 'std', 'mm', 'pb', 'std'];
+function lucky_rule(num) { return LUCKY_DAY_RULE[date_of(num).weekday]; }
+// [the five, sorted; the bonus or null; the rule]. The five use hash bytes 0-9, the bonus bytes 10-11, so the bonus is
+// independent of the five and may equal one of them.
 function lucky(norm, num) {
+  const rule = lucky_rule(num); const [top, btop] = LUCKY_RULES[rule];
   const d = H(`${norm}|${num}`); const p = []; const out = [];
-  for (let i = 1; i < 36; i++) p.push(i);
+  for (let i = 1; i <= top; i++) p.push(i);
   let kk = 0;
-  for (let i = 34; i > 29; i--) {
+  for (let i = top - 1; i > top - 6; i--) {
     const j = ((d[2 * kk] << 8) | d[2 * kk + 1]) % (i + 1);
     const t = p[i]; p[i] = p[j]; p[j] = t; out.push(p[i]); kk += 1;
   }
-  return out.sort((a, b) => a - b);
+  const bonus = btop ? ((d[10] << 8) | d[11]) % btop + 1 : null;
+  return [out.sort((a, b) => a - b), bonus, rule];
 }
 function reflect_time(norm, now) {
   const r = 0.10 + 0.80 * (be(H(norm).slice(10, 14), 4) / 4294967296);
@@ -644,7 +654,7 @@ function analysis(num, hard, f, now, r) {
   out.push(`Watch for: ${r.risk.replace(/_/g, ' ')} ... tone: ${r.tone}`);
   out.push(`Reach out to: ${WHO_WORDS[r.who]}`);
   out.push(`Reflection: ${r.reflect_display} for ${r.minutes} minutes`);
-  out.push(`Lucky numbers: ${r.lucky.join(', ')}`);
+  out.push(`Lucky numbers: ${r.lucky.join(', ')}` + (r.lucky_bonus !== null ? ` ... bonus ${r.lucky_bonus}` : ''));
   out.push(`Five words: ${r.handles.join(' \u00b7 ')}`);
   return out;
 }
@@ -873,7 +883,7 @@ export function build(text, now) {
     const p = rotate(pk.map((x) => Object.assign({}, x, { id: x.title })), num, [norm, 'kw']);
     pick = { title: p.title, creator: p.creator || '', line: p.line || '' };
   }
-  const lk = lucky(norm, num);
+  const [lk, lk_bonus, lk_rule] = lucky(norm, num);
   const display = clock(when.hour, when.minute);
   const wordsOut = handles.map((h) => h.toLowerCase());
   return Object.assign({ kind: 'reading' }, base, {
@@ -885,11 +895,13 @@ export function build(text, now) {
       startISO: `${pad4(when.year)}-${pad2(when.month)}-${pad2(when.day)}T${pad2(when.hour)}:${pad2(when.minute)}:00`,
       ics: ics(when, mins, items[4][1], now) },
     lucky: lk,
+    lucky_bonus: lk_bonus,
+    lucky_rule: lk_rule,
     born,
     pick,
     analysis: analysis(num, hard, f, now, { theme_label: theme ? theme.label : null, angle: theme ? (theme.angle || null) : null,
       topic, move, act_topic, company: a.company, pace: a.pace, novelty: a.novelty, energy: cond.energy, risk, tone, who,
-      reflect_display: display, minutes: mins, lucky: lk, handles }),
+      reflect_display: display, minutes: mins, lucky: lk, lucky_bonus: lk_bonus, handles }),
     notes,
     theme: theme ? (theme.label === undefined ? null : theme.label) : null });
 }

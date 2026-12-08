@@ -19,7 +19,18 @@ export const K = Object.freeze({
   "PRESS": 90,
   "COPIED": 2000,
   "READOUT_LINES": 10,
-  "LOAD_TIMEOUT": 15000
+  "LOAD_TIMEOUT": 15000,
+  "BEATS_START": 1000,
+  "BEAT_SOLVE": 1700,
+  "BEAT_COUNT_IN": 300,
+  "BEAT_COUNT_MAX": 1500,
+  "BEAT_STEP_COLOR": 110,
+  "BEAT_STEP_MISS": 70,
+  "BEAT_STEP_UNUSED": 50,
+  "BEAT_GAP": 250,
+  "BEAT_HOLD": 1300,
+  "BEAT_FOCUS": 2000,
+  "BEATS_END": 400
 });
 export const DURATION = Object.freeze({
   "grow": 1280,
@@ -33,7 +44,6 @@ export const DURATION = Object.freeze({
   "ticks-life": 1680,
   "ticks-end": 1480,
   "title-color": 300,
-  "words-settle": 1700,
   "cursor-blink": 1000,
   "readout-fade": 200,
   "reading-fade": 200,
@@ -53,5 +63,19 @@ export const DURATION = Object.freeze({
   "menu-ink-in": 150,
   "menu-close": 650,
   "chevron": 200,
-  "skip-fade": 150
+  "skip-fade": 150,
+  "card-slide": 250,
+  "card-label": 300,
+  "card-label-delay": 400,
+  "card-draw": 750,
+  "card-draw-delay": 800,
+  "card-fill": 300,
+  "card-fill-delay": 1550,
+  "stamp-fade": 300,
+  "stamp-fade-delay": 150,
+  "beat-fade": 250,
+  "beat-pulse": 700,
+  "beat-ring": 600,
+  "beat-panel": 200,
+  "archive": 350
 });
