@@ -394,9 +394,9 @@ function syncPage() {
   const now = state();
   el.page.dataset.run = START_STATES.includes(now) ? "false" : "true";
   el.header.dataset.bar = run.menu ? "formed" : END_STATES.includes(now) ? "slid" : "rest";
-  el.pageFooter.dataset.gone = run.menu ? "true" : "false";
+  el.pageFooter.dataset.gone = run.menu || run.beat ? "true" : "false";   // the beats' captions take the space under the grid (B-68)
   syncBehind(); syncFlow();
-  el.readout.dataset.on = (now === "analyzing" || now === "filled") && !run.beat ? "true" : "false";
+  el.readout.dataset.on = "false";                               // the beats replaced the readout (B-68)
   el.beat.dataset.on = run.beat && now === "filled" ? "true" : "false";
   // With the menu button formed, the letters tighten so the gap to the button equals the word gap.
   if (run.menu) el.title.style.setProperty("--_title-pad", ((337 - titleWidth) / 15 + 7).toFixed(2) + "px");
@@ -475,10 +475,9 @@ function renderWords(parts, settled) {
 }
 // The words as they read at time e into the analysis: each deciphers left to right, its unsolved letters flickering,
 // then a beat before the next. null before the first word starts.
-function wordsAt(e) {
+function wordsAt(e, total = K.GROW + K.AFTER, start = total / 3) {
   const words = run.reading.words || [];
   if (!words.length) return null;
-  const total = K.GROW + K.AFTER, start = total / 3;
   const letters = words.join("").length;
   const u = (total - start - K.WORD_BEAT * (words.length - 1)) / letters;
   let t = e - start;
@@ -602,11 +601,14 @@ function beatPulse(list) {
 function beatClear() {
   for (const q of squares) { delete q.node.dataset.lit; delete q.node.dataset.pulse; delete q.node.dataset.ring; }
 }
+function clearBeatLook() {
+  if (!run.beat && !el.grid.dataset.beat) return;
+  run.beat = false; beatClear(); delete el.grid.dataset.beat; el.beat.dataset.on = "false";
+}
 function endBeatLook() {
   for (const id of run.beatTimers) window.clearTimeout(id);
   run.beatTimers = [];
-  if (!run.beat && !el.grid.dataset.beat) return;
-  run.beat = false; beatClear(); delete el.grid.dataset.beat; el.beat.dataset.on = "false";
+  clearBeatLook();
 }
 function beatSay(label, caption, counts) {
   beatNodes.label.textContent = label;
@@ -631,7 +633,7 @@ function gridMeasure(rows) {
   const last = solved ? rows.length - 1 : rows.length;
   for (let j = 1; j < last; j++) if (greens[j] === greens[j - 1]) stalled.push(j);
   const blank = rows.filter((r) => r === "XXXXX").length;
-  return { solved, solve: rows.length, greens, yellow: ylw, green: grn, misses, unused, stalled, blank };
+  return { solved, solve: rows.length, greens, ylw, grn, misses, unused, stalled, blank };
 }
 function solveLine(m) {
   if (!m.solved) return "Not solved in six. The long game.";
@@ -656,16 +658,16 @@ function gridPatterns(rows, m) {
   const yel = kinds.map((r) => r.filter((k) => k === "Y").length);
   const open = []; for (let i = 0; i < pre; i++) if (g[i] === 4) open.push(i);
   if (open.length >= 2) out.push({ id: "open", label: "One open", n: open.length, unit: "rows one off",
-    caption: "Four green and one open, " + open.length + " rows running. Every option sounded right.",
+    caption: "Four green" + ", one open, " + open.length + " rows. Every option sounded right.",
     greens: open.flatMap((i) => kinds[i].map((k, c) => (k === "G" ? [i, c] : null)).filter(Boolean)),
     rings: open.map((i) => [i, kinds[i].findIndex((k) => k !== "G")]) });
   const ana = kinds.findIndex((r, i) => yel[i] >= 4 && g[i] === 0);
   if (ana >= 0) out.push({ id: "anagram", label: "All letters, wrong spots", n: yel[ana], unit: "yellows in one row",
-    caption: "Every letter found, every one in the wrong spot. Then you set them right.",
+    caption: "All the right letters, all in the wrong spots.",
     squares: kinds[ana].map((k, c) => (k === "Y" ? [ana, c] : null)).filter(Boolean) });
   const pairs = []; for (let i = 0; i < pre - 1; i++) for (let c = 0; c < 5; c++) if (kinds[i][c] === "Y" && kinds[i + 1][c] === "Y") pairs.push([[i, c], [i + 1, c]]);
   if (pairs.length) out.push({ id: "same", label: "Same spot", n: pairs.length, unit: pairs.length === 1 ? "repeat" : "repeats", pairs,
-    caption: pairs.length === 1 ? "Yellow in the same spot, two rows running. A detail missed twice." : "Yellow in the same spot, two rows running, " + pairs.length + " times. Details missed twice." });
+    caption: pairs.length === 1 ? "Same yellow spot, two rows running. A detail missed twice." : "Same yellow spot, two rows running, " + pairs.length + " times." });
   let k = 0; while (k < rows.length && g[k] === 0) k++;
   if (m.solved && k >= 2 && m.solve - k <= 2) out.push({ id: "comeback", label: "Nothing, then all at once", n: k, unit: "rows of nothing",
     caption: k + " rows with no green" + ", then solved in " + (m.solve - k) + ". A strong finish.", slow: k, fast: m.solve - k });
@@ -675,8 +677,6 @@ function gridPatterns(rows, m) {
     caption: "More green every row. A steady climb to the top." });
   return out.slice(0, 2);
 }
-// Squares counted one at a time, never longer than BEAT_COUNT_MAX for the group.
-function countStep(n, step) { return n ? Math.min(step, K.BEAT_COUNT_MAX / n) : 0; }
 function startBeats() {
   const rows = run.reading.rows, m = gridMeasure(rows), pats = gridPatterns(rows, m);
   const rowOf = (i) => [0, 1, 2, 3, 4].map((c) => [i, c]);
@@ -686,20 +686,16 @@ function startBeats() {
   // 1. the solve row (every row when it was not solved)
   scene(() => { beatLight(m.solved ? rowOf(m.solve - 1) : rows.flatMap((_, i) => rowOf(i))); beatSay("Solve row", solveLine(m)); });
   t += K.BEAT_SOLVE;
-  // 2. yellows, then greens, before the solve
-  scene(() => beatSay("Yellow to green", balanceLine(m.yellow.length, m.green.length), [{ n: 0, unit: "yellow", tone: "present" }, { n: 0, unit: "green", tone: "correct" }]));
-  const ys = countStep(m.yellow.length, K.BEAT_STEP_COLOR), gs = countStep(m.green.length, K.BEAT_STEP_COLOR);
-  m.yellow.forEach((q, i) => beatAt(t + K.BEAT_COUNT_IN + i * ys, () => { beatLight([q]); beatBump(0, i + 1); }));
-  const g0 = t + K.BEAT_COUNT_IN + m.yellow.length * ys + K.BEAT_GAP;
-  m.green.forEach((q, i) => beatAt(g0 + i * gs, () => { beatLight([q]); beatBump(1, i + 1); }));
-  t = g0 + m.green.length * gs + K.BEAT_HOLD;
-  // 3. incorrect letters against unused spaces, square by square
+  // 2. yellows, then greens, before the solve: each group comes in whole (B-70)
+  scene(() => beatSay("Yellow to green", balanceLine(m.ylw.length, m.grn.length), [{ n: 0, unit: "yellow", tone: "present" }, { n: 0, unit: "green", tone: "correct" }]));
+  beatAt(t + K.BEAT_COUNT_IN, () => { beatLight(m.ylw); beatBump(0, m.ylw.length); });
+  beatAt(t + K.BEAT_COUNT_IN + K.BEAT_GROUP_GAP, () => { beatLight(m.grn); beatBump(1, m.grn.length); });
+  t += K.BEAT_COUNT_IN + K.BEAT_GROUP_GAP + K.BEAT_HOLD;
+  // 3. incorrect letters, then unused spaces, each whole
   scene(() => beatSay("Incorrect to unused", missLine(m), [{ n: 0, unit: "incorrect", tone: "absent" }, { n: 0, unit: "unused" }]));
-  const as = countStep(m.misses.length, K.BEAT_STEP_MISS), us = countStep(m.unused.length, K.BEAT_STEP_UNUSED);
-  m.misses.forEach((q, i) => beatAt(t + K.BEAT_COUNT_IN + i * as, () => { beatLight([q]); beatBump(0, i + 1); }));
-  const u0 = t + K.BEAT_COUNT_IN + m.misses.length * as + K.BEAT_GAP;
-  m.unused.forEach((q, i) => beatAt(u0 + i * us, () => { beatLight([q]); beatBump(1, i + 1); }));
-  t = u0 + m.unused.length * us + K.BEAT_HOLD;
+  beatAt(t + K.BEAT_COUNT_IN, () => { beatLight(m.misses); beatBump(0, m.misses.length); });
+  beatAt(t + K.BEAT_COUNT_IN + K.BEAT_GROUP_GAP, () => { beatLight(m.unused); beatBump(1, m.unused.length); });
+  t += K.BEAT_COUNT_IN + K.BEAT_GROUP_GAP + K.BEAT_HOLD;
   // 4. focus: rows that added no green
   scene(() => {
     for (const i of m.stalled) beatLight(rowOf(i));
@@ -707,36 +703,45 @@ function startBeats() {
       [{ n: m.stalled.length, unit: m.stalled.length === 1 ? "stalled row" : "stalled rows" }]);
   });
   t += K.BEAT_FOCUS;
-  // 5. patterns, each with its own animation
+  // 5. patterns: each comes in whole; a pattern with two parts shows them one after the other
   for (const x of pats) {
     scene(() => beatSay("Pattern · " + x.label, x.caption, [{ n: 0, unit: x.unit }]));
-    let e = t + K.BEAT_COUNT_IN;
+    const e = t + K.BEAT_COUNT_IN, f = e + K.BEAT_GROUP_GAP;
+    let two = false;
     if (x.id === "open") {
-      beatAt(e, () => beatLight(x.greens));
-      x.rings.forEach((q, i) => beatAt(e + 500 + i * 450, () => { cellNode(q[0], q[1]).dataset.ring = "true"; beatBump(0, i + 1); }));
-      e += 500 + x.rings.length * 450;
+      beatAt(e, () => { beatLight(x.greens); for (const q of x.rings) cellNode(q[0], q[1]).dataset.ring = "true"; beatBump(0, x.n); });
     } else if (x.id === "anagram") {
-      beatAt(e, () => { beatLight(x.squares); beatPulse(x.squares); beatBump(0, x.n); }); e += 800;
+      beatAt(e, () => { beatLight(x.squares); beatPulse(x.squares); beatBump(0, x.n); });
     } else if (x.id === "same") {
-      x.pairs.forEach((pr, i) => { beatAt(e + i * 900, () => beatLight([pr[0]])); beatAt(e + i * 900 + 350, () => { beatLight([pr[1]]); beatPulse(pr); beatBump(0, i + 1); }); });
-      e += x.pairs.length * 900;
+      const all = x.pairs.flat(); beatAt(e, () => { beatLight(all); beatPulse(all); beatBump(0, x.n); });
     } else if (x.id === "comeback") {
-      for (let i = 0; i < x.slow; i++) beatAt(e + i * 600, () => { beatLight(rowOf(i)); beatBump(0, i + 1); });
-      const f = e + x.slow * 600 + 500;
-      for (let j = 0; j < x.fast; j++) beatAt(f + j * 180, () => { beatLight(rowOf(x.slow + j)); beatPulse(rowOf(x.slow + j)); });
-      e = f + x.fast * 180;
+      const slow = Array.from({ length: x.slow }, (_, i) => rowOf(i)).flat(), fast = Array.from({ length: x.fast }, (_, j) => rowOf(x.slow + j)).flat();
+      beatAt(e, () => { beatLight(slow); beatBump(0, x.n); });
+      beatAt(f, () => { beatLight(fast); beatPulse(fast); }); two = true;
     } else if (x.id === "faded") {
       beatAt(e, () => { beatLight(rowOf(0)); beatPulse(rowOf(0).filter(([i, c]) => rows[i][c] === "G")); beatBump(0, x.n); });
-      for (let i = 1; i < rows.length; i++) beatAt(e + 1300 + (i - 1) * 380, () => beatLight(rowOf(i)));
-      e += 1300 + (rows.length - 1) * 380;
+      beatAt(f, () => { for (let i = 1; i < rows.length; i++) beatLight(rowOf(i)); }); two = true;
     } else if (x.id === "ladder") {
-      rows.forEach((r, i) => beatAt(e + i * 420, () => { beatLight(rowOf(i).filter(([, c]) => r[c] === "G")); beatBump(0, i + 1); }));
-      e += rows.length * 420;
+      beatAt(e, () => { rows.forEach((r, i) => beatLight(rowOf(i).filter(([, c]) => r[c] === "G"))); beatBump(0, x.n); });
     }
-    t = e + K.BEAT_HOLD + 500;
+    t = (two ? f : e) + K.BEAT_HOLD + K.BEAT_PATTERN_EXTRA;
   }
-  // The beats close and the grid empties into the row, as before.
-  beatAt(t, () => { endBeatLook(); syncPage(); run.timers.exit = window.setTimeout(startExit, K.BEATS_END); });
+  // The beats close, the five words decipher over the full grid, and the grid empties into the row as before.
+  beatAt(t, () => { clearBeatLook(); syncPage(); });
+  t += K.BEATS_END;
+  if (run.reading.words) {
+    const w0 = t;
+    beatAt(w0, () => {
+      const start = window.performance.now();
+      run.timers.tick = window.setInterval(() => {
+        const e = window.performance.now() - start;
+        if (e >= K.WORDS_IN) { window.clearInterval(run.timers.tick); run.timers.tick = 0; run.shown = run.reading.words.slice(); renderWords(run.shown, false); return; }
+        const parts = wordsAt(e, K.WORDS_IN, 0); if (parts) { run.shown = parts; renderWords(parts, false); }
+      }, K.TICK);
+    });
+    t += K.WORDS_IN + K.WORDS_HOLD;
+  }
+  beatAt(t, () => { run.timers.exit = window.setTimeout(startExit, 0); });
 }
 
 // ---------------------------------------------------------------- the run (R-11), value for value from the ruled preview
@@ -768,30 +773,20 @@ function startRun(reading, endStatus) {
   setState("analyzing");
   renderSquares(); renderReadout();
   if (reduce) { finishAnalysis(); return; }
-  const lines = reading.analysis.length || 1;
-  const end = t0 + K.GROW + K.AFTER, rowStep = K.AFTER / 6, codeStep = (K.GROW + K.AFTER) / lines;
-  run.timers.tick = window.setInterval(() => {
-    const now = window.performance.now();
-    if (now >= end) { window.clearInterval(run.timers.tick); run.timers.tick = 0; finishAnalysis(); return; }
-    run.locked = Math.max(0, Math.min(6, Math.floor((now - t0 - K.GROW) / rowStep)));
-    const code = Math.min(lines, Math.floor((now - t0) / codeStep) + 1);
-    const parts = wordsAt(now - t0);
-    if (parts) { run.shown = parts; renderWords(parts, false); }
-    squares.forEach((q) => {
-      if (q.r < run.locked) return;                               // this row is set to the paste and stops rolling
-      while (now >= q.next) { q.color = roll(); q.next += q.period; }
-    });
-    if (code !== run.code) { run.code = code; renderReadout(); }
-    renderSquares();
-  }, K.TICK);
+  // B-68, B-70: the beats replace the old analysis. The window grows, the pasted grid comes in whole, then the beats.
+  squares.forEach((q) => { q.color = "empty"; });
+  renderSquares();
+  beatAt(K.GROW, () => { run.locked = 6; renderSquares(); finishAnalysis(); });   // the pasted grid comes in whole (B-70)
 }
 function finishAnalysis() {
   run.locked = 6; run.code = run.reading.analysis.length;
   run.cells = squares.map((q) => q.final);
-  if (run.reading.words) { run.shown = run.reading.words.slice(); renderWords(run.shown, false); }
   setState("filled");
   renderSquares(); renderReadout();
-  if (reducedMotion()) { run.timers.exit = window.setTimeout(startExit, K.FILL + K.HOLD); return; }
+  if (reducedMotion()) {
+    if (run.reading.words) { run.shown = run.reading.words.slice(); renderWords(run.shown, false); }
+    run.timers.exit = window.setTimeout(startExit, K.FILL + K.HOLD); return;
+  }
   beatAt(K.BEATS_START, startBeats);
 }
 // One move. Squares still traveling in the row step one place left until they reach the ones already parked. The

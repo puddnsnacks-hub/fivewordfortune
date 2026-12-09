@@ -20,17 +20,16 @@ export const K = Object.freeze({
   "COPIED": 2000,
   "READOUT_LINES": 10,
   "LOAD_TIMEOUT": 15000,
-  "BEATS_START": 1000,
-  "BEAT_SOLVE": 1700,
-  "BEAT_COUNT_IN": 300,
-  "BEAT_COUNT_MAX": 1500,
-  "BEAT_STEP_COLOR": 110,
-  "BEAT_STEP_MISS": 70,
-  "BEAT_STEP_UNUSED": 50,
-  "BEAT_GAP": 250,
-  "BEAT_HOLD": 1300,
-  "BEAT_FOCUS": 2000,
-  "BEATS_END": 400
+  "BEATS_START": 500,
+  "BEAT_SOLVE": 900,
+  "BEAT_COUNT_IN": 150,
+  "BEAT_HOLD": 650,
+  "BEAT_FOCUS": 1000,
+  "BEATS_END": 250,
+  "WORDS_IN": 1200,
+  "WORDS_HOLD": 600,
+  "BEAT_GROUP_GAP": 450,
+  "BEAT_PATTERN_EXTRA": 250
 });
 export const DURATION = Object.freeze({
   "grow": 1280,
@@ -73,9 +72,9 @@ export const DURATION = Object.freeze({
   "card-fill-delay": 1550,
   "stamp-fade": 300,
   "stamp-fade-delay": 150,
-  "beat-fade": 250,
-  "beat-pulse": 700,
-  "beat-ring": 600,
+  "beat-fade": 180,
+  "beat-pulse": 450,
+  "beat-ring": 400,
   "beat-panel": 200,
   "archive": 350
 });

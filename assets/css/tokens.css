@@ -522,11 +522,11 @@
   --c-beat-unit-font-size:var(--s-type-footer-size);
   --c-beat-unit-tracking:var(--s-type-footer-tracking);
   --c-beat-unit-ink:var(--s-color-text-secondary);
-  --c-beat-caption-font-family:var(--s-type-body-family);
-  --c-beat-caption-font-weight:var(--s-type-body-weight);
-  --c-beat-caption-font-size:var(--s-type-body-size);
-  --c-beat-caption-line-height:var(--s-type-body-line-height);
-  --c-beat-caption-tracking:var(--s-type-body-tracking);
+  --c-beat-caption-font-family:var(--s-type-code-family);
+  --c-beat-caption-font-weight:var(--s-type-code-weight);
+  --c-beat-caption-font-size:var(--s-type-code-size);
+  --c-beat-caption-line-height:var(--s-type-code-line-height);
+  --c-beat-caption-tracking:var(--s-type-code-tracking);
   --c-beat-caption-ink:var(--s-color-text-strong);
   --c-beat-ring:var(--s-color-text-max);
   --c-beat-empty-lit:var(--s-color-text-secondary);
@@ -610,9 +610,9 @@
   --motion-card-fill-delay:1550ms;
   --motion-stamp-fade:300ms;
   --motion-stamp-fade-delay:150ms;
-  --motion-beat-fade:250ms;
-  --motion-beat-pulse:700ms;
-  --motion-beat-ring:600ms;
+  --motion-beat-fade:180ms;
+  --motion-beat-pulse:450ms;
+  --motion-beat-ring:400ms;
   --motion-beat-panel:200ms;
   --motion-archive:350ms;
 }
